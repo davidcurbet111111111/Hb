@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Short Link + PIN</title>
+</head>
+<body>
+
+<h2>Create Short Link (is.gd)</h2>
+
+<input id="url" placeholder="Enter long URL..." style="width:350px"><br><br>
+
+<input id="pin1" type="password" placeholder="Enter new 4-digit PIN"><br><br>
+<input id="pin2" type="password" placeholder="Confirm PIN"><br><br>
+
+<button onclick="create()">Generate Short Link</button>
+
+<h3>Result:</h3>
+<pre id="output"></pre>
+
+<script>
+async function create() {
+  const url = document.getElementById("url").value;
+  const pin1 = document.getElementById("pin1").value;
+  const pin2 = document.getElementById("pin2").value;
+
+  // Validate URL
+  if (!url) {
+    alert("Enter URL");
+    return;
+  }
+
+  // Validate PIN
+  if (pin1.length !== 4 || isNaN(pin1)) {
+    alert("PIN must be 4 digits");
+    return;
+  }
+
+  if (pin1 !== pin2) {
+    alert("PINs do not match");
+    return;
+  }
+
+  document.getElementById("output").textContent = "Creating...";
+
+  try {
+    const res = await fetch(
+      "https://is.gd/create.php?format=simple&url=" + encodeURIComponent(url)
+    );
+
+    const shortUrl = await res.text();
+
+    // Save PIN locally (optional)
+    localStorage.setItem(shortUrl, pin1);
+
+    document.getElementById("output").textContent =
+      "Short URL: " + shortUrl + "\\nPIN saved locally ✔";
+
+  } catch (e) {
+    document.getElementById("output").textContent = "Error: " + e.message;
+  }
+}
+</script>
+
+</body>
+</html>
